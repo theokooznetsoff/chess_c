@@ -8,6 +8,8 @@
 #define MAX_VALID_MOVES 256
 #define BOARD_SIZE 8
 
+enum { EMPTY, PAWN_ID, KNIGHT_ID, BISHOP_ID, ROOK_ID, QUEEN_ID, KING_ID };
+
 typedef struct Square {
   int8_t row;
   int8_t col;
@@ -16,18 +18,34 @@ typedef struct Square {
 typedef struct Move {
   Square from;
   Square to;
+  int8_t peice;
 } Move;
 
 typedef struct Board {
   int8_t board[BOARD_SIZE][BOARD_SIZE];
   int numValid;
   Move validMoves[MAX_VALID_MOVES];
-  bool isWhite;
+  int8_t enpasCol;
+  int8_t gameState;  // 1: White turn -1: Black turn 2: White won -2: Black won
 } Board;
 
 void displayBoard(Board *b) {
-  for (int i = 0; i < BOARD_SIZE; i++) {
-    for (int j = 0; j < BOARD_SIZE; j++) {
+  for (int i = 0; i < BOARD_SIZE + 1; i++) {
+    for (int j = -1; j < BOARD_SIZE; j++) {
+      if (i == -1 || i == BOARD_SIZE) {
+        if (j >= 0 && j < BOARD_SIZE)
+          printf("%c ", j + 97);
+        else
+          printf("  ");
+        continue;
+      } else if (j == -1 || j == BOARD_SIZE) {
+        if (i >= 0 && i < BOARD_SIZE)
+          printf("%d ", BOARD_SIZE - i);
+        else
+          printf("  ");
+        continue;
+      }
+
       if ((i + j) % 2 == 0)
         printf(LIGHT_SQ);
       else
@@ -37,17 +55,17 @@ void displayBoard(Board *b) {
       else
         printf(WHITE_PIECE);
       int pInx = abs(b->board[i][j]);
-      if (pInx == 1)
+      if (pInx == KING_ID)
         printf(KING " ");
-      else if (pInx == 2)
+      else if (pInx == QUEEN_ID)
         printf(QUEEN " ");
-      else if (pInx == 3)
+      else if (pInx == ROOK_ID)
         printf(ROOK " ");
-      else if (pInx == 4)
+      else if (pInx == BISHOP_ID)
         printf(BISHOP " ");
-      else if (pInx == 5)
+      else if (pInx == KNIGHT_ID)
         printf(KNIGHT " ");
-      else if (pInx == 6)
+      else if (pInx == PAWN_ID)
         printf(PAWN " ");
       else
         printf("  ");
@@ -55,32 +73,56 @@ void displayBoard(Board *b) {
     }
     printf("\n");
   }
-  printf("\n\n");
+  if (b->numValid == 0)
+    printf("\nStalemate or Checkmate\n\n");
+  else if (b->gameState == 1)
+    printf("\nWhite to move\n\n");
+  else
+    printf("\nBlack to move\n\n");
 }
 
-void setUpPeices(Board *b) {
+Board *CreateBoard() {
+  Board *b = malloc(sizeof(Board));
+
+  b->numValid = 1;
+  b->enpasCol = -1;
+
   // clang-format off
   int8_t source[8][8] = {
-    {-3, -5, -4, -2, -1, -4, -5, -3}, 
-    {-6, -6, -6, -6, -6, -6, -6, -6},
+    {-4, -2, -3, -5, -6, -3, -2, -4}, 
+    {-1, -1, -1, -1, -1, -1, -1, -1},
     {0, 0, 0, 0, 0, 0, 0, 0},         
     {0, 0, 0, 0, 0, 0, 0, 0},
     {0, 0, 0, 0, 0, 0, 0, 0},         
     {0, 0, 0, 0, 0, 0, 0, 0},
-    {6, 6, 6, 6, 6, 6, 6, 6},         
-    {3, 5, 4, 2, 1, 4, 5, 3}};
+    {1, 1, 1, 1, 1, 1, 1, 1},         
+    {4, 2, 3, 5, 6, 3, 2, 4}};
   //clang-format on
   memcpy(b->board, source, sizeof(b->board));
 
-  b->isWhite = true;
+  b->gameState = 1;
+
+  return b;
 }
 
-bool isSquareValid(Board *b, Square pos)
+int8_t isSquareValid(Board *b, Square pos)
 {
-  // includes captures on these squares
-  if (b->board[pos.row][pos.col]*(b->isWhite * 2 - 1)*(-1) >= 0)
-    return true;
-  return false;
+  if (pos.row > 7|| pos.col > 7 || pos.row < 0 || pos.col < 0)
+    return 0;
+  int8_t square_val = b->board[pos.row][pos.col]*(b->gameState)*(-1); 
+  if (square_val == 0) // empty square
+    return 1;
+  else if (square_val > 0) // enemy peice
+    return 2;
+  return 0;
+}
+
+void addValidMove(Board * b, Square from, Square to, int8_t peice)
+{
+    b->validMoves[b->numValid].from = from;
+    b->validMoves[b->numValid].to = to;
+    b->validMoves[b->numValid].peice = peice;
+    b->numValid++;
 }
 
 void validKingMoves(Board *b, Square pos)
@@ -94,29 +136,59 @@ void validKingMoves(Board *b, Square pos)
 
         if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && 
             isSquareValid(b, (Square){nr, nc})) {
-            b->validMoves[b->numValid].from = pos;
-            b->validMoves[b->numValid].to = (Square){nr, nc};
-            b->numValid++;
+          addValidMove(b, pos, (Square){nr, nc}, KING_ID);
         }
     }
 }
 
 void validPawnMoves(Board *b, Square pos)
 {
-  int8_t dir = b->isWhite * 2 - 1; //+ going up - going down
+  int8_t dir = b->gameState;
   if (!b->board[pos.row - dir][pos.col])
   {
-    b->validMoves[b->numValid].from = pos;
-    b->validMoves[b->numValid].to = (Square){pos.row - dir, pos.col};
-    b->numValid++;
-    if (!b->board[pos.row - 2*dir][pos.col])
+    if (pos.row - dir == 0 || pos.row - dir == BOARD_SIZE - 1)
     {
-    b->validMoves[b->numValid].from = pos;
-    b->validMoves[b->numValid].to = (Square){pos.row - 2*dir, pos.col};
-    b->numValid++;
+      for (int i = KNIGHT_ID; i <= QUEEN_ID; i++)
+      {
+        addValidMove(b, pos, (Square){pos.row - dir, pos.col}, i);
+      }
+    }
+    else { 
+      addValidMove(b, pos, (Square){pos.row - dir, pos.col}, PAWN_ID);
+    }
+    int8_t startRow = (dir == 1? 6 : 1);
+    if (!b->board[pos.row - 2*dir][pos.col] && (pos.row == startRow))
+    {
+      addValidMove(b, pos, (Square){pos.row - 2*dir, pos.col}, PAWN_ID);
     }
   }
-  //todo captures
+  if (isSquareValid(b, (Square){pos.row - dir, pos.col + 1}) == 2)
+  {
+    if (pos.row - dir == 0 || pos.row - dir == BOARD_SIZE - 1)
+    {
+      for (int i = KNIGHT_ID; i <= QUEEN_ID; i++)
+      {
+        addValidMove(b, pos, (Square){pos.row - dir, pos.col + 1}, i);
+      }
+    }
+    else {
+      addValidMove(b, pos, (Square){pos.row - dir, pos.col + 1}, PAWN_ID);
+    }
+  }
+  if (isSquareValid(b, (Square){pos.row - dir, pos.col - 1}) == 2)
+  {
+    if (pos.row - dir == 0 || pos.row - dir == BOARD_SIZE - 1)
+    {
+      for (int i = KNIGHT_ID; i <= QUEEN_ID; i++)
+      {
+        addValidMove(b, pos, (Square){pos.row - dir, pos.col - 1}, i);
+      }
+    }
+    else {
+      addValidMove(b, pos, (Square){pos.row - dir, pos.col - 1}, PAWN_ID);
+    }
+  }
+  // un passant
 }
 
 void findValidMoves(Board *b)
@@ -126,12 +198,12 @@ void findValidMoves(Board *b)
   {
     for (int j = 0; j < BOARD_SIZE; j++)
     {
-      if (b->board[i][j] * (b->isWhite * 2 - 1) > 0)
+      if (b->board[i][j] * (b->gameState) > 0)
       {
         int8_t pInx = abs(b->board[i][j]);
-        if (pInx == 6)
+        if (pInx == PAWN_ID)
           validPawnMoves(b, (Square){i, j});
-        if (pInx == 1)
+        if (pInx == KING_ID)
           validKingMoves(b, (Square){i, j}); 
       }
     }
@@ -140,23 +212,24 @@ void findValidMoves(Board *b)
 
 void move(Board *b, int pInx)
 {
-  int8_t peice = b->board[b->validMoves[pInx].from.row][b->validMoves[pInx].from.col];
+  int8_t peice = b->validMoves[pInx].peice * b->gameState;
   b->board[b->validMoves[pInx].from.row][b->validMoves[pInx].from.col] = 0;
   b->board[b->validMoves[pInx].to.row][b->validMoves[pInx].to.col] = peice;
-  b->isWhite = !b->isWhite;
+  // check for checkmate and stalemate
+  b->gameState = -b->gameState;
 }
 
 void computerMove(Board *b)
 {
-  move(b, 9);
+  move(b, 0);
 }
 
 int main(void) {
-  Board *b = malloc(sizeof(Board));
-  setUpPeices(b);
+
+  Board * b = CreateBoard();
   displayBoard(b);
 
-  for (int i = 0; i < 5; i++)
+  for (int i = 0; i < 30; i++)
   {
     findValidMoves(b);
     computerMove(b);
