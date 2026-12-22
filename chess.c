@@ -21,10 +21,19 @@ typedef struct Move {
   int8_t peice;
 } Move;
 
+typedef struct castlingInfo {
+  // later will pack into a uint8_t
+  bool WK;
+  bool WQ;
+  bool BK;
+  bool BQ;
+} castlingInfo;
+
 typedef struct Board {
   int8_t board[BOARD_SIZE][BOARD_SIZE];
   int numValid;
   Move validMoves[MAX_VALID_MOVES];
+  castlingInfo castle;
   int8_t enCol;
   int8_t gameState;  // 1: White turn -1: Black turn 2: White won -2: Black won
 } Board;
@@ -102,6 +111,11 @@ Board *CreateBoard() {
 
   b->gameState = 1;
 
+  b->castle.BK = 1;
+  b->castle.WK = 1;
+  b->castle.BQ = 1;
+  b->castle.WQ = 1;
+
   return b;
 }
 
@@ -135,6 +149,15 @@ void validKingMoves(Board *b, Square pos) {
       addValidMove(b, pos, (Square){nr, nc}, KING_ID);
     }
   }
+
+  bool canK = b->gameState == 1 ? b->castle.WK : b->castle.BK;
+  bool canQ = b->gameState == 1 ? b->castle.WQ : b->castle.BQ;
+
+  if (canK && !b->board[pos.row][5] && !b->board[pos.row][6])
+    addValidMove(b, pos, (Square){pos.row, 6}, KING_ID);
+  if (canQ && !b->board[pos.row][1] && !b->board[pos.row][2] &&
+      !b->board[pos.row][3])
+    addValidMove(b, pos, (Square){pos.row, 2}, KING_ID);
 }
 
 void validPawnMoves(Board *b, Square pos) {
@@ -266,13 +289,35 @@ void findValidMoves(Board *b) {
   }
 }
 
+void updateCastlingRights(Board *b, Square pos) {
+  if (pos.row == 0 && pos.col == 0)
+    b->castle.BQ = 0;
+  if (pos.row == 0 && pos.col == 7)
+    b->castle.BK = 0;
+  if (pos.row == 0 && pos.col == 4) {
+    b->castle.BK = 0;
+    b->castle.BQ = 0;
+  }
+  if (pos.row == 7 && pos.col == 0)
+    b->castle.WQ = 0;
+  if (pos.row == 7 && pos.col == 7)
+    b->castle.WK = 0;
+  if (pos.row == 7 && pos.col == 4) {
+    b->castle.WK = 0;
+    b->castle.WQ = 0;
+  }
+}
+
 void move(Board *b, int pInx) {
   Move m = b->validMoves[pInx];
+
+  updateCastlingRights(b, m.from);
+  updateCastlingRights(b, m.to);
 
   int8_t peice = m.peice * b->gameState;
 
   if (m.peice == PAWN_ID && m.from.col != m.to.col &&
-      b->board[m.to.row][m.to.col]) {
+      b->board[m.to.row][m.to.col] == 0) {
     b->board[m.from.row][m.to.col] = 0;
   }
 
@@ -280,6 +325,14 @@ void move(Board *b, int pInx) {
     b->enCol = m.from.col;
   else
     b->enCol = -1;
+
+  if (m.peice == KING_ID && abs(m.from.col - m.to.col) == 2) {
+    int8_t rookFrom = (m.to.col == 6) ? 7 : 0;
+    int8_t rookTo = (m.to.col == 6) ? 5 : 3;
+
+    b->board[m.to.row][rookFrom] = 0;
+    b->board[m.to.row][rookTo] = ROOK_ID * b->gameState;
+  }
 
   b->board[b->validMoves[pInx].from.row][b->validMoves[pInx].from.col] = 0;
   b->board[b->validMoves[pInx].to.row][b->validMoves[pInx].to.col] = peice;
