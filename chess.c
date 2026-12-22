@@ -131,8 +131,7 @@ void validKingMoves(Board *b, Square pos) {
     int8_t nr = pos.row + dr[i];
     int8_t nc = pos.col + dc[i];
 
-    if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE &&
-        isSquareValid(b, (Square){nr, nc})) {
+    if (isSquareValid(b, (Square){nr, nc})) {
       addValidMove(b, pos, (Square){nr, nc}, KING_ID);
     }
   }
@@ -178,16 +177,90 @@ void validPawnMoves(Board *b, Square pos) {
   }
 }
 
+void validSlidingMoves(Board *b, Square pos, int8_t nr[], int8_t nc[], int8_t n,
+                       int8_t peice) {
+  for (int8_t i = 0; i < n; i++) {
+    for (int8_t j = 1; 1; j++) {
+      Square movePos = (Square){pos.row + nr[i] * j, pos.col + nc[i] * j};
+      int8_t valPos = isSquareValid(b, movePos);
+
+      if (valPos == 0) {
+        break;
+      }
+
+      else if (valPos == 1) {
+        addValidMove(b, pos, movePos, peice);
+      }
+
+      else if (valPos == 2) {
+        addValidMove(b, pos, movePos, peice);
+        break;
+      }
+    }
+  }
+}
+
+void validRookMoves(Board *b, Square pos) {
+  int8_t nr[] = {-1, 0, 1, 0};
+  int8_t nc[] = {0, 1, 0, -1};
+
+  validSlidingMoves(b, pos, nr, nc, 4, ROOK_ID);
+}
+
+void validBishopMoves(Board *b, Square pos) {
+  int8_t nr[] = {-1, 1, 1, -1};
+  int8_t nc[] = {-1, -1, 1, 1};
+
+  validSlidingMoves(b, pos, nr, nc, 4, BISHOP_ID);
+}
+
+void validQueenMoves(Board *b, Square pos) {
+  int8_t nr[] = {-1, 1, 1, -1, -1, 0, 1, 0};
+  int8_t nc[] = {-1, -1, 1, 1, 0, 1, 0, -1};
+
+  validSlidingMoves(b, pos, nr, nc, 8, QUEEN_ID);
+}
+
+void validKnightMoves(Board *b, Square pos) {
+  int8_t dr[] = {2, 2, -2, -2, 1, 1, -1, -1};
+  int8_t dc[] = {1, -1, 1, -1, 2, -2, 2, -2};
+
+  for (int8_t i = 0; i < 8; i++) {
+    int8_t nr = pos.row + dr[i];
+    int8_t nc = pos.col + dc[i];
+
+    if (isSquareValid(b, (Square){nr, nc})) {
+      addValidMove(b, pos, (Square){nr, nc}, KNIGHT_ID);
+    }
+  }
+}
+
 void findValidMoves(Board *b) {
   b->numValid = 0;
   for (int i = 0; i < BOARD_SIZE; i++) {
     for (int j = 0; j < BOARD_SIZE; j++) {
       if (b->board[i][j] * (b->gameState) > 0) {
         int8_t pInx = abs(b->board[i][j]);
-        if (pInx == PAWN_ID)
-          validPawnMoves(b, (Square){i, j});
-        if (pInx == KING_ID)
-          validKingMoves(b, (Square){i, j});
+        Square pos = (Square){i, j};
+        switch (pInx) {
+        case PAWN_ID:
+          validPawnMoves(b, pos);
+          break;
+        case KNIGHT_ID:
+          validKnightMoves(b, pos);
+          break;
+        case BISHOP_ID:
+          validBishopMoves(b, pos);
+        case ROOK_ID:
+          validRookMoves(b, pos);
+          break;
+        case QUEEN_ID:
+          validQueenMoves(b, pos);
+          break;
+        case KING_ID:
+          validKingMoves(b, pos);
+          break;
+        }
       }
     }
   }
