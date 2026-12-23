@@ -133,7 +133,7 @@ int eval(Board *b) {
   return eval;
 }
 
-InxScore findBestMove(Board *b, int depth, int alpha, int beta) {
+InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
   if (depth == 0)
     return (InxScore){0, eval(b) * b->gameState};
 
@@ -142,14 +142,15 @@ InxScore findBestMove(Board *b, int depth, int alpha, int beta) {
   if (b->numValid == 0) {
     if (isKingSafe(b, findKing(b)))
       return (InxScore){0, 0};
-    return (InxScore){0, -MATE + 1};
+    return (InxScore){0, -MATE + mDis};
   }
 
   int bestInx = 0;
   for (int i = 0; i < b->numValid; i++) {
     Board next = *b;
     move(&next, i);
-    int score = -(findBestMove(&next, depth - 1, -beta, -alpha).score);
+    int score =
+      -(findBestMove(&next, depth - 1, mDis + 1, -beta, -alpha).score);
 
     if (score > alpha) {
       bestInx = i;
@@ -166,5 +167,5 @@ void computerMove(Board *b) {
   if (b->numValid == 0)
     return;
 
-  move(b, findBestMove(b, 4, -MATE, MATE).inx);
+  move(b, findBestMove(b, 4, 0, -MATE, MATE).inx);
 }

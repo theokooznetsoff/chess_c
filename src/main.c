@@ -12,6 +12,8 @@ int main(void) {
 
   for (int i = 0; i < 30; i++) {
     findValidMoves(b);
+    playerMove(b);
+    displayBoard(b);
     computerMove(b);
     displayBoard(b);
   }

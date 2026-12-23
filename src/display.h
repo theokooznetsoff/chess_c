@@ -21,5 +21,6 @@
 #define PAWN "\u265F"
 
 void displayBoard(Board *b);
+void playerMove(Board *b);
 
 #endif
