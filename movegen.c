@@ -1,114 +1,9 @@
+#include "movegen.h"
 #include "board.h"
-#include "chess_ui.h"
+#include "makemove.h"
+#include "string.h"
 #include <stdbool.h>
-#include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-
-void displayBoard(Board *b) {
-  for (int i = 0; i < BOARD_SIZE + 1; i++) {
-    for (int j = -1; j < BOARD_SIZE; j++) {
-      if (i == -1 || i == BOARD_SIZE) {
-        if (j >= 0 && j < BOARD_SIZE)
-          printf("%c ", j + 97);
-        else
-          printf("  ");
-        continue;
-      } else if (j == -1 || j == BOARD_SIZE) {
-        if (i >= 0 && i < BOARD_SIZE)
-          printf("%d ", BOARD_SIZE - i);
-        else
-          printf("  ");
-        continue;
-      }
-
-      if ((i + j) % 2 == 0)
-        printf(LIGHT_SQ);
-      else
-        printf(DARK_SQ);
-      if (b->board[i][j] < 0)
-        printf(BLACK_PIECE);
-      else
-        printf(WHITE_PIECE);
-      int pInx = abs(b->board[i][j]);
-      if (pInx == KING_ID)
-        printf(KING " ");
-      else if (pInx == QUEEN_ID)
-        printf(QUEEN " ");
-      else if (pInx == ROOK_ID)
-        printf(ROOK " ");
-      else if (pInx == BISHOP_ID)
-        printf(BISHOP " ");
-      else if (pInx == KNIGHT_ID)
-        printf(KNIGHT " ");
-      else if (pInx == PAWN_ID)
-        printf(PAWN " ");
-      else
-        printf("  ");
-      printf(RESET);
-    }
-    printf("\n");
-  }
-  if (b->numValid == 0)
-    printf("\nStalemate or Checkmate\n\n");
-  else if (b->gameState == 1)
-    printf("\nWhite to move\n\n");
-  else
-    printf("\nBlack to move\n\n");
-}
-
-void updateCastlingRights(Board *b, Square pos) {
-  if (pos.row == 0 && pos.col == 0)
-    b->castle.BQ = 0;
-  if (pos.row == 0 && pos.col == 7)
-    b->castle.BK = 0;
-  if (pos.row == 0 && pos.col == 4) {
-    b->castle.BK = 0;
-    b->castle.BQ = 0;
-  }
-  if (pos.row == 7 && pos.col == 0)
-    b->castle.WQ = 0;
-  if (pos.row == 7 && pos.col == 7)
-    b->castle.WK = 0;
-  if (pos.row == 7 && pos.col == 4) {
-    b->castle.WK = 0;
-    b->castle.WQ = 0;
-  }
-}
-
-void move(Board *b, int pInx) {
-  Move m = b->validMoves[pInx];
-
-  updateCastlingRights(b, m.from);
-  updateCastlingRights(b, m.to);
-
-  int8_t peice = m.peice * b->gameState;
-
-  if (m.peice == PAWN_ID && m.from.col != m.to.col &&
-      b->board[m.to.row][m.to.col] == 0) {
-    b->board[m.from.row][m.to.col] = 0;
-  }
-
-  if (m.peice == PAWN_ID && abs(m.to.row - m.from.row) == 2)
-    b->enCol = m.from.col;
-  else
-    b->enCol = -1;
-
-  if (m.peice == KING_ID && abs(m.from.col - m.to.col) == 2) {
-    int8_t rookFrom = (m.to.col == 6) ? 7 : 0;
-    int8_t rookTo = (m.to.col == 6) ? 5 : 3;
-
-    b->board[m.to.row][rookFrom] = 0;
-    b->board[m.to.row][rookTo] = ROOK_ID * b->gameState;
-  }
-
-  b->board[b->validMoves[pInx].from.row][b->validMoves[pInx].from.col] = 0;
-  b->board[b->validMoves[pInx].to.row][b->validMoves[pInx].to.col] = peice;
-
-  // check for checkmate and stalemate
-  b->gameState = -b->gameState;
-}
 
 int8_t isSquareValid(Board *b, Square pos) {
   if (pos.row > 7 || pos.col > 7 || pos.row < 0 || pos.col < 0)
@@ -361,22 +256,4 @@ void findValidMoves(Board *b) {
       }
     }
   }
-}
-
-void computerMove(Board *b) {
-  if (b->numValid == 0)
-    return;
-  move(b, 0);
-}
-
-int main(void) {
-  Board *b = CreateBoard();
-  displayBoard(b);
-
-  for (int i = 0; i < 30; i++) {
-    findValidMoves(b);
-    computerMove(b);
-    displayBoard(b);
-  }
-  free(b);
 }

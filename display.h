@@ -1,5 +1,7 @@
-#ifndef CHESS_UI_H
-#define CHESS_UI_H
+#ifndef DISPLAY_H
+#define DISPLAY_H
+
+#include "board.h"
 
 // ANSI Text Colors
 #define WHITE_PIECE "\033[97m"
@@ -17,5 +19,7 @@
 #define BISHOP "\u265D"
 #define KNIGHT "\u265E"
 #define PAWN "\u265F"
+
+void displayBoard(Board *b);
 
 #endif

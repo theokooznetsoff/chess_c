@@ -35,6 +35,7 @@ typedef struct Board {
   castlingInfo castle;
   int8_t enCol;
   int8_t gameState;  // 1: White turn -1: Black turn 2: White won -2: Black won
+  int material;
 } Board;
 
 Board *CreateBoard(void);
