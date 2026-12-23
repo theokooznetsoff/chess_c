@@ -1,42 +1,10 @@
+#include "board.h"
 #include "chess_ui.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#define MAX_VALID_MOVES 256
-#define BOARD_SIZE 8
-
-enum { EMPTY, PAWN_ID, KNIGHT_ID, BISHOP_ID, ROOK_ID, QUEEN_ID, KING_ID };
-
-typedef struct Square {
-  int8_t row;
-  int8_t col;
-} Square;
-
-typedef struct Move {
-  Square from;
-  Square to;
-  int8_t peice;
-} Move;
-
-typedef struct castlingInfo {
-  // later will pack into a uint8_t
-  bool WK;
-  bool WQ;
-  bool BK;
-  bool BQ;
-} castlingInfo;
-
-typedef struct Board {
-  int8_t board[BOARD_SIZE][BOARD_SIZE];
-  int numValid;
-  Move validMoves[MAX_VALID_MOVES];
-  castlingInfo castle;
-  int8_t enCol;
-  int8_t gameState;  // 1: White turn -1: Black turn 2: White won -2: Black won
-} Board;
 
 void displayBoard(Board *b) {
   for (int i = 0; i < BOARD_SIZE + 1; i++) {
@@ -88,35 +56,6 @@ void displayBoard(Board *b) {
     printf("\nWhite to move\n\n");
   else
     printf("\nBlack to move\n\n");
-}
-
-Board *CreateBoard() {
-  Board *b = malloc(sizeof(Board));
-
-  b->numValid = 1;
-  b->enCol = -1;
-
-  // clang-format off
-  int8_t source[8][8] = {
-    {-4, -2, -3, -5, -6, -3, -2, -4}, 
-    {-1, -1, -1, -1, -1, -1, -1, -1},
-    {0, 0, 0, 0, 0, 0, 0, 0},         
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},         
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {1, 1, 1, 1, 1, 1, 1, 1},         
-    {4, 2, 3, 5, 6, 3, 2, 4}};
-  // clang-format on
-  memcpy(b->board, source, sizeof(b->board));
-
-  b->gameState = 1;
-
-  b->castle.BK = 1;
-  b->castle.WK = 1;
-  b->castle.BQ = 1;
-  b->castle.WQ = 1;
-
-  return b;
 }
 
 void updateCastlingRights(Board *b, Square pos) {
@@ -182,12 +121,6 @@ int8_t isSquareValid(Board *b, Square pos) {
   return 0;
 }
 
-bool inBounds(int8_t r, int8_t c) {
-  if (r > 7 || r < 0 || c > 7 || c < 0)
-    return false;
-  return true;
-}
-
 bool isKingSafe(Board *b, Square kingPos) {
   int8_t dir = b->gameState;
   int8_t enemy = b->gameState * (-1);
@@ -247,16 +180,6 @@ bool isKingSafe(Board *b, Square kingPos) {
   }
 
   return true;
-}
-
-Square findKing(Board *b) {
-  for (int i = 0; i < BOARD_SIZE; i++) {
-    for (int j = 0; j < BOARD_SIZE; j++) {
-      if (b->board[i][j] == KING_ID * b->gameState)
-        return (Square){i, j};
-    }
-  }
-  return (Square){-1, -1};
 }
 
 void addValidMove(Board *b, Square from, Square to, int8_t peice) {
