@@ -4,5 +4,6 @@
 #include "board.h"
 
 void findValidMoves(Board *b);
+bool isKingSafe(Board *b, Square kingPos);
 
 #endif

@@ -1,9 +1,175 @@
 #include "engine.h"
 #include "board.h"
 #include "makemove.h"
+#include "movegen.h"
+#include <stdlib.h>
+
+// using values from the Simplified Evaluation Function
+
+const int pawnPos[8][8] = {
+  {0, 0, 0, 0, 0, 0, 0, 0},         {50, 50, 50, 50, 50, 50, 50, 50},
+  {10, 10, 20, 30, 30, 20, 10, 10}, {5, 5, 10, 25, 25, 10, 5, 5},
+  {0, 0, 0, 20, 20, 0, 0, 0},       {5, -5, -10, 0, 0, -10, -5, 5},
+  {5, 10, 10, -20, -20, 10, 10, 5}, {0, 0, 0, 0, 0, 0, 0, 0}};
+
+const int knightPos[8][8] = {{-50, -40, -30, -30, -30, -30, -40, -50},
+                             {-40, -20, 0, 0, 0, 0, -20, -40},
+                             {-30, 0, 10, 15, 15, 10, 0, -30},
+                             {-30, 5, 15, 20, 20, 15, 5, -30},
+                             {-30, 0, 15, 20, 20, 15, 0, -30},
+                             {-30, 5, 10, 15, 15, 10, 5, -30},
+                             {-40, -20, 0, 5, 5, 0, -20, -40},
+                             {-50, -40, -30, -30, -30, -30, -40, -50}};
+
+const int bishopPos[8][8] = {{-20, -10, -10, -10, -10, -10, -10, -20},
+                             {-10, 0, 0, 0, 0, 0, 0, -10},
+                             {-10, 0, 5, 10, 10, 5, 0, -10},
+                             {-10, 5, 5, 10, 10, 5, 5, -10},
+                             {-10, 0, 10, 10, 10, 10, 0, -10},
+                             {-10, 10, 10, 10, 10, 10, 10, -10},
+                             {-10, 5, 0, 0, 0, 0, 5, -10},
+                             {-20, -10, -10, -10, -10, -10, -10, -20}};
+
+const int rookPos[8][8] = {
+  {0, 0, 0, 0, 0, 0, 0, 0},   {5, 10, 10, 10, 10, 10, 10, 5},
+  {-5, 0, 0, 0, 0, 0, 0, -5}, {-5, 0, 0, 0, 0, 0, 0, -5},
+  {-5, 0, 0, 0, 0, 0, 0, -5}, {-5, 0, 0, 0, 0, 0, 0, -5},
+  {-5, 0, 0, 0, 0, 0, 0, -5}, {0, 0, 0, 5, 5, 0, 0, 0}};
+
+const int queenPos[8][8] = {{-20, -10, -10, -5, -5, -10, -10, -20},
+                            {-10, 0, 0, 0, 0, 0, 0, -10},
+                            {-10, 0, 5, 5, 5, 5, 0, -10},
+                            {-5, 0, 5, 5, 5, 5, 0, -5},
+                            {0, 0, 5, 5, 5, 5, 0, -5},
+                            {-10, 5, 5, 5, 5, 5, 0, -10},
+                            {-10, 0, 5, 0, 0, 0, 0, -10},
+                            {-20, -10, -10, -5, -5, -10, -10, -20}};
+
+const int kingPosMiddle[8][8] = {{-30, -40, -40, -50, -50, -40, -40, -30},
+                                 {-30, -40, -40, -50, -50, -40, -40, -30},
+                                 {-30, -40, -40, -50, -50, -40, -40, -30},
+                                 {-30, -40, -40, -50, -50, -40, -40, -30},
+                                 {-20, -30, -30, -40, -40, -30, -30, -20},
+                                 {-10, -20, -20, -20, -20, -20, -20, -10},
+                                 {20, 20, 0, 0, 0, 0, 20, 20},
+                                 {20, 30, 10, 0, 0, 10, 30, 20}};
+
+const int kingPosEnd[8][8] = {{-50, -40, -30, -20, -20, -30, -40, -50},
+                              {-30, -20, -10, 0, 0, -10, -20, -30},
+                              {-30, -10, 20, 30, 30, 20, -10, -30},
+                              {-30, -10, 30, 40, 40, 30, -10, -30},
+                              {-30, -10, 30, 40, 40, 30, -10, -30},
+                              {-30, -10, 20, 30, 30, 20, -10, -30},
+                              {-30, -30, 0, 0, 0, 0, -30, -30},
+                              {-50, -30, -30, -30, -30, -30, -30, -50}};
+#define MATE 1000000
+
+typedef struct InxScore {
+  int inx;
+  int score;
+} InxScore;
+
+int eval(Board *b) {
+  // doubled pawns
+  // castled
+  // king saftey
+  // material
+  // attacks on king
+  // threats on king
+  // rooks connected
+
+  int eval = 0;
+  Square whiteK = {0, 0};
+  Square blackK = {0, 0};
+  int phase = 0;
+
+  for (int i = 0; i < BOARD_SIZE; i++) {
+    for (int j = 0; j < BOARD_SIZE; j++) {
+      int8_t color = b->board[i][j] == 1 ? 1 : -1;
+      int8_t value = abs(b->board[i][j]);
+      int8_t rowPos = color > 0 == 1 ? i : 7 - i;
+
+
+      if (value == 0)
+        continue;
+
+      switch (value) {
+      case PAWN_ID:
+        eval += pawnPos[rowPos][j] * color;
+        break;
+      case KNIGHT_ID:
+        eval += knightPos[rowPos][j] * color;
+        phase += 1;
+        break;
+      case BISHOP_ID:
+        eval += bishopPos[rowPos][j] * color;
+        phase += 1;
+        break;
+      case ROOK_ID:
+        eval += rookPos[rowPos][j] * color;
+        phase += 2;
+        break;
+      case QUEEN_ID:
+        eval += queenPos[rowPos][j] * color;
+        phase += 4;
+        break;
+      case KING_ID:
+        if (color == 1)
+          whiteK = (Square){rowPos, j};
+        else
+          blackK = (Square){rowPos, j};
+        break;
+      }
+    }
+  }
+
+  if (phase > 24)
+    phase = 24;
+  if (phase < 0)
+    phase = 0;
+
+  eval += (kingPosMiddle[whiteK.row][whiteK.col] * phase +
+           kingPosEnd[whiteK.row][whiteK.col] * (24 - phase)) /
+          24;
+
+  eval -= (kingPosMiddle[blackK.row][blackK.col] * phase +
+           kingPosEnd[blackK.row][blackK.col] * (24 - phase)) /
+          24;
+
+  eval += b->material;
+
+  return eval;
+}
+
+InxScore findBestMove(Board *b, int depth) {
+  if (depth == 0)
+    return (InxScore){0, eval(b) * b->gameState};
+
+  findValidMoves(b);
+
+  if (b->numValid == 0) {
+    if (isKingSafe(b, findKing(b)))
+      return (InxScore){0, 0};
+    return (InxScore){0, -MATE + 1};
+  }
+
+  int best = -MATE + 1;
+  int bestInx = 0;
+  for (int i = 0; i < b->numValid; i++) {
+    Board next = *b;
+    move(&next, i);
+    int score = -(findBestMove(&next, depth - 1).score);
+    if (score > best) {
+      best = score;
+      bestInx = i;
+    }
+  }
+  return (InxScore){bestInx, best};
+}
 
 void computerMove(Board *b) {
   if (b->numValid == 0)
     return;
-  move(b, 0);
+
+  move(b, findBestMove(b, 3).inx);
 }
