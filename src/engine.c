@@ -70,14 +70,6 @@ typedef struct InxScore {
 } InxScore;
 
 int eval(Board *b) {
-  // doubled pawns
-  // castled
-  // king saftey
-  // material
-  // attacks on king
-  // threats on king
-  // rooks connected
-
   int eval = 0;
   Square whiteK = {0, 0};
   Square blackK = {0, 0};
@@ -87,7 +79,7 @@ int eval(Board *b) {
     for (int j = 0; j < BOARD_SIZE; j++) {
       int8_t color = b->board[i][j] == 1 ? 1 : -1;
       int8_t value = abs(b->board[i][j]);
-      int8_t rowPos = color > 0 == 1 ? i : 7 - i;
+      int8_t rowPos = color == 1 ? i : 7 - i;
 
 
       if (value == 0)
