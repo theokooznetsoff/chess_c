@@ -119,6 +119,58 @@ Board *CreateBoard() {
   return b;
 }
 
+void updateCastlingRights(Board *b, Square pos) {
+  if (pos.row == 0 && pos.col == 0)
+    b->castle.BQ = 0;
+  if (pos.row == 0 && pos.col == 7)
+    b->castle.BK = 0;
+  if (pos.row == 0 && pos.col == 4) {
+    b->castle.BK = 0;
+    b->castle.BQ = 0;
+  }
+  if (pos.row == 7 && pos.col == 0)
+    b->castle.WQ = 0;
+  if (pos.row == 7 && pos.col == 7)
+    b->castle.WK = 0;
+  if (pos.row == 7 && pos.col == 4) {
+    b->castle.WK = 0;
+    b->castle.WQ = 0;
+  }
+}
+
+void move(Board *b, int pInx) {
+  Move m = b->validMoves[pInx];
+
+  updateCastlingRights(b, m.from);
+  updateCastlingRights(b, m.to);
+
+  int8_t peice = m.peice * b->gameState;
+
+  if (m.peice == PAWN_ID && m.from.col != m.to.col &&
+      b->board[m.to.row][m.to.col] == 0) {
+    b->board[m.from.row][m.to.col] = 0;
+  }
+
+  if (m.peice == PAWN_ID && abs(m.to.row - m.from.row) == 2)
+    b->enCol = m.from.col;
+  else
+    b->enCol = -1;
+
+  if (m.peice == KING_ID && abs(m.from.col - m.to.col) == 2) {
+    int8_t rookFrom = (m.to.col == 6) ? 7 : 0;
+    int8_t rookTo = (m.to.col == 6) ? 5 : 3;
+
+    b->board[m.to.row][rookFrom] = 0;
+    b->board[m.to.row][rookTo] = ROOK_ID * b->gameState;
+  }
+
+  b->board[b->validMoves[pInx].from.row][b->validMoves[pInx].from.col] = 0;
+  b->board[b->validMoves[pInx].to.row][b->validMoves[pInx].to.col] = peice;
+
+  // check for checkmate and stalemate
+  b->gameState = -b->gameState;
+}
+
 int8_t isSquareValid(Board *b, Square pos) {
   if (pos.row > 7 || pos.col > 7 || pos.row < 0 || pos.col < 0)
     return 0;
@@ -130,11 +182,106 @@ int8_t isSquareValid(Board *b, Square pos) {
   return 0;
 }
 
+bool inBounds(int8_t r, int8_t c) {
+  if (r > 7 || r < 0 || c > 7 || c < 0)
+    return false;
+  return true;
+}
+
+bool isKingSafe(Board *b, Square kingPos) {
+  int8_t dir = b->gameState;
+  int8_t enemy = b->gameState * (-1);
+
+  if ((inBounds(kingPos.row - dir, kingPos.col + 1) &&
+       b->board[kingPos.row - dir][kingPos.col + 1] == PAWN_ID * enemy) ||
+      (inBounds(kingPos.row - dir, kingPos.col - 1) &&
+       b->board[kingPos.row - dir][kingPos.col - 1] == PAWN_ID * enemy))
+    return false;
+
+  int8_t bnr[] = {-1, 1, 1, -1};
+  int8_t bnc[] = {-1, -1, 1, 1};
+
+  int8_t rnr[] = {-1, 0, 1, 0};
+  int8_t rnc[] = {0, 1, 0, -1};
+
+  int8_t knr[] = {2, 2, -2, -2, 1, 1, -1, -1};
+  int8_t knc[] = {1, -1, 1, -1, 2, -2, 2, -2};
+
+  for (int8_t i = 0; i < 8; i++) {
+    if (inBounds(kingPos.row + knr[i], kingPos.col + knc[i]) == false)
+      continue;
+    if (b->board[kingPos.row + knr[i]][kingPos.col + knc[i]] ==
+        KNIGHT_ID * enemy) {
+      return false;
+    }
+  }
+
+  for (int8_t i = 0; i < 4; i++) {
+    for (int8_t j = 1; 1; j++) {
+      if (inBounds(kingPos.row + bnr[i] * j, kingPos.col + bnc[i] * j) == false)
+        break;
+      int8_t value =
+        b->board[kingPos.row + bnr[i] * j][kingPos.col + bnc[i] * j];
+      if (value == BISHOP_ID * enemy || value == QUEEN_ID * enemy)
+        return false;
+      if (value == KING_ID * enemy && j == 1)
+        return false;
+      if (value != 0)
+        break;
+    }
+  }
+
+  for (int8_t i = 0; i < 4; i++) {
+    for (int8_t j = 1; 1; j++) {
+      if (inBounds(kingPos.row + rnr[i] * j, kingPos.col + rnc[i] * j) == false)
+        break;
+      int8_t value =
+        b->board[kingPos.row + rnr[i] * j][kingPos.col + rnc[i] * j];
+      if (value == ROOK_ID * enemy || value == QUEEN_ID * enemy)
+        return false;
+      if (value == KING_ID * enemy && j == 1)
+        return false;
+      if (value != 0)
+        break;
+    }
+  }
+
+  return true;
+}
+
+Square findKing(Board *b) {
+  for (int i = 0; i < BOARD_SIZE; i++) {
+    for (int j = 0; j < BOARD_SIZE; j++) {
+      if (b->board[i][j] == KING_ID * b->gameState)
+        return (Square){i, j};
+    }
+  }
+  return (Square){-1, -1};
+}
+
 void addValidMove(Board *b, Square from, Square to, int8_t peice) {
-  b->validMoves[b->numValid].from = from;
-  b->validMoves[b->numValid].to = to;
-  b->validMoves[b->numValid].peice = peice;
-  b->numValid++;
+  b->validMoves[b->numValid] = (Move){from, to, peice};
+
+  int8_t saveBoard[BOARD_SIZE][BOARD_SIZE];
+  memcpy(saveBoard, b->board, sizeof(saveBoard));
+  int8_t saveEnCol = b->enCol;
+  castlingInfo saveCastle = b->castle;
+
+  move(b, b->numValid);
+  b->gameState = -b->gameState;
+
+  bool safe = isKingSafe(b, findKing(b));
+
+  memcpy(b->board, saveBoard, sizeof(saveBoard));
+  b->enCol = saveEnCol;
+  b->castle = saveCastle;
+
+  if (safe) {
+    b->validMoves[b->numValid].from = from;
+    b->validMoves[b->numValid].to = to;
+    b->validMoves[b->numValid].peice = peice;
+    b->numValid++;
+  }
 }
 
 void validKingMoves(Board *b, Square pos) {
@@ -153,10 +300,13 @@ void validKingMoves(Board *b, Square pos) {
   bool canK = b->gameState == 1 ? b->castle.WK : b->castle.BK;
   bool canQ = b->gameState == 1 ? b->castle.WQ : b->castle.BQ;
 
-  if (canK && !b->board[pos.row][5] && !b->board[pos.row][6])
+  if (canK && !b->board[pos.row][5] && !b->board[pos.row][6] &&
+      isKingSafe(b, (Square){pos.row, pos.col}) &&
+      isKingSafe(b, (Square){pos.row, 5}))
     addValidMove(b, pos, (Square){pos.row, 6}, KING_ID);
   if (canQ && !b->board[pos.row][1] && !b->board[pos.row][2] &&
-      !b->board[pos.row][3])
+      !b->board[pos.row][3] && isKingSafe(b, (Square){pos.row, pos.col}) &&
+      isKingSafe(b, (Square){pos.row, 3}))
     addValidMove(b, pos, (Square){pos.row, 2}, KING_ID);
 }
 
@@ -171,7 +321,7 @@ void validPawnMoves(Board *b, Square pos) {
       addValidMove(b, pos, (Square){pos.row - dir, pos.col}, PAWN_ID);
     }
     int8_t startRow = (dir == 1 ? 6 : 1);
-    if (!b->board[pos.row - 2 * dir][pos.col] && (pos.row == startRow)) {
+    if ((pos.row == startRow) && !b->board[pos.row - 2 * dir][pos.col]) {
       addValidMove(b, pos, (Square){pos.row - 2 * dir, pos.col}, PAWN_ID);
     }
   }
@@ -274,6 +424,7 @@ void findValidMoves(Board *b) {
           break;
         case BISHOP_ID:
           validBishopMoves(b, pos);
+          break;
         case ROOK_ID:
           validRookMoves(b, pos);
           break;
@@ -289,59 +440,9 @@ void findValidMoves(Board *b) {
   }
 }
 
-void updateCastlingRights(Board *b, Square pos) {
-  if (pos.row == 0 && pos.col == 0)
-    b->castle.BQ = 0;
-  if (pos.row == 0 && pos.col == 7)
-    b->castle.BK = 0;
-  if (pos.row == 0 && pos.col == 4) {
-    b->castle.BK = 0;
-    b->castle.BQ = 0;
-  }
-  if (pos.row == 7 && pos.col == 0)
-    b->castle.WQ = 0;
-  if (pos.row == 7 && pos.col == 7)
-    b->castle.WK = 0;
-  if (pos.row == 7 && pos.col == 4) {
-    b->castle.WK = 0;
-    b->castle.WQ = 0;
-  }
-}
-
-void move(Board *b, int pInx) {
-  Move m = b->validMoves[pInx];
-
-  updateCastlingRights(b, m.from);
-  updateCastlingRights(b, m.to);
-
-  int8_t peice = m.peice * b->gameState;
-
-  if (m.peice == PAWN_ID && m.from.col != m.to.col &&
-      b->board[m.to.row][m.to.col] == 0) {
-    b->board[m.from.row][m.to.col] = 0;
-  }
-
-  if (m.peice == PAWN_ID && abs(m.to.row - m.from.row) == 2)
-    b->enCol = m.from.col;
-  else
-    b->enCol = -1;
-
-  if (m.peice == KING_ID && abs(m.from.col - m.to.col) == 2) {
-    int8_t rookFrom = (m.to.col == 6) ? 7 : 0;
-    int8_t rookTo = (m.to.col == 6) ? 5 : 3;
-
-    b->board[m.to.row][rookFrom] = 0;
-    b->board[m.to.row][rookTo] = ROOK_ID * b->gameState;
-  }
-
-  b->board[b->validMoves[pInx].from.row][b->validMoves[pInx].from.col] = 0;
-  b->board[b->validMoves[pInx].to.row][b->validMoves[pInx].to.col] = peice;
-
-  // check for checkmate and stalemate
-  b->gameState = -b->gameState;
-}
-
 void computerMove(Board *b) {
+  if (b->numValid == 0)
+    return;
   move(b, 0);
 }
 
