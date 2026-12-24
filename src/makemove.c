@@ -52,14 +52,20 @@ void move(Board *b, int pInx) {
     b->board[m.to.row][rookTo] = ROOK_ID * b->gameState;
   }
 
-  b->material +=
+  int capturePeice =
     peiceValue[abs(
       b->board[b->validMoves[pInx].to.row][b->validMoves[pInx].to.col])] *
     b->gameState;
 
+  if (capturePeice != 0 || abs(b->board[m.from.row][m.from.col]) == PAWN_ID)
+    b->halfmove = 0;
+  else
+    b->halfmove++;
+
+  b->material += capturePeice;
+
   b->board[b->validMoves[pInx].from.row][b->validMoves[pInx].from.col] = 0;
   b->board[b->validMoves[pInx].to.row][b->validMoves[pInx].to.col] = peice;
 
-  // check for checkmate and stalemate
   b->gameState = -b->gameState;
 }

@@ -85,6 +85,7 @@ void addValidMove(Board *b, Square from, Square to, int8_t peice) {
   int8_t saveEnCol = b->enCol;
   castlingInfo saveCastle = b->castle;
   int saveMaterial = b->material;
+  int8_t saveHalfMove = b->halfmove;
 
   move(b, b->numValid);
   b->gameState = -b->gameState;
@@ -95,6 +96,7 @@ void addValidMove(Board *b, Square from, Square to, int8_t peice) {
   b->enCol = saveEnCol;
   b->castle = saveCastle;
   b->material = saveMaterial;
+  b->halfmove = saveHalfMove;
 
   if (safe) {
     b->validMoves[b->numValid].from = from;

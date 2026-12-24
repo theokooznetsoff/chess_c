@@ -89,9 +89,7 @@ void displayBoard(Board *b) {
     printf("\n");
   }
   printf("\n%d\n\n", b->material);
-  if (b->numValid == 0)
-    printf("\nStalemate or Checkmate\n\n");
-  else if (b->gameState == 1)
+  if (b->gameState == 1)
     printf("\nWhite to move\n\n");
   else
     printf("\nBlack to move\n\n");

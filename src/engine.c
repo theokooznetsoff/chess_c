@@ -145,6 +145,9 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
     return (InxScore){0, -MATE + mDis};
   }
 
+  if (b->halfmove == HALF_MOVE_LIMIT)
+    return (InxScore){0, 0};
+
   int bestInx = 0;
   for (int i = 0; i < b->numValid; i++) {
     Board next = *b;
@@ -167,5 +170,5 @@ void computerMove(Board *b) {
   if (b->numValid == 0)
     return;
 
-  move(b, findBestMove(b, 4, 0, -MATE, MATE).inx);
+  move(b, findBestMove(b, 5, 0, -MATE, MATE).inx);
 }

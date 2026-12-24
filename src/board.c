@@ -8,6 +8,7 @@ Board *CreateBoard() {
   b->numValid = 1;
   b->enCol = -1;
   b->material = 0;
+  b->halfmove = 0;
 
   // clang-format off
   int8_t source[8][8] = {

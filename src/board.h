@@ -6,6 +6,7 @@
 
 #define BOARD_SIZE 8
 #define MAX_VALID_MOVES 256
+#define HALF_MOVE_LIMIT 50
 
 enum { EMPTY, PAWN_ID, KNIGHT_ID, BISHOP_ID, ROOK_ID, QUEEN_ID, KING_ID };
 
@@ -36,6 +37,7 @@ typedef struct Board {
   int8_t enCol;
   int8_t gameState;  // 1: White turn -1: Black turn 2: White won -2: Black won
   int material;
+  uint8_t halfmove;
 } Board;
 
 Board *CreateBoard(void);
