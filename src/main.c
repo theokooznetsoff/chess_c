@@ -16,7 +16,7 @@ int main(void) {
       if (isKingSafe(b, findKing(b)))
         printf("Draw by Stalemate\n");
       else
-        printf("Checkmate, %s wins\n", b->gameState == 1 ? "White" : "Black");
+        printf("Checkmate, %s wins\n", b->gameState == 0 ? "White" : "Black");
       break;
     }
 

@@ -170,5 +170,5 @@ void computerMove(Board *b) {
   if (b->numValid == 0)
     return;
 
-  move(b, findBestMove(b, 5, 0, -MATE, MATE).inx);
+  move(b, findBestMove(b, 6, 0, -MATE, MATE).inx);
 }
