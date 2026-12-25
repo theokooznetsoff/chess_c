@@ -1,3 +1,4 @@
+#include "hash.h"
 #include "board.h"
 #include <stdint.h>
 #include <stdlib.h>
@@ -61,4 +62,23 @@ uint64_t hashBoard(Board *b) {
     h ^= zCastle[3];
 
   return h;
+}
+
+void addHash(Board *b, uint64_t h) {
+  int pos = b->historyCount % HISTORY_SIZE;
+  b->historyHash[pos] = h;
+  b->historyCount++;
+}
+
+int countRepetitions(Board *b, uint64_t h) {
+  int8_t count = 0;
+  int8_t oldest = b->historyCount - b->halfmove;
+  if (oldest < 0)
+    oldest = 0;
+
+  for (int i = b->historyCount - 2; i > oldest; i -= 2) {
+    if (b->historyHash[i % HISTORY_SIZE] == h)
+      count++;
+  }
+  return count;
 }

@@ -9,6 +9,7 @@ Board *CreateBoard() {
   b->enCol = -1;
   b->material = 0;
   b->halfmove = 0;
+  b->historyCount = 0;
 
   // clang-format off
   int8_t source[8][8] = {

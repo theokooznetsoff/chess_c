@@ -1,5 +1,6 @@
 #include "engine.h"
 #include "board.h"
+#include "hash.h"
 #include "makemove.h"
 #include "movegen.h"
 #include <stdlib.h>
@@ -145,8 +146,15 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
     return (InxScore){0, -MATE + mDis};
   }
 
-  if (b->halfmove == HALF_MOVE_LIMIT)
+  if (b->halfmove >= HALF_MOVE_LIMIT)
     return (InxScore){0, 0};
+
+  uint64_t h = hashBoard(b);
+
+  if (mDis > 0 && countRepetitions(b, h) >= 1)
+    return (InxScore){0, 0};
+
+  addHash(b, h);
 
   int bestInx = 0;
   for (int i = 0; i < b->numValid; i++) {
@@ -170,5 +178,5 @@ void computerMove(Board *b) {
   if (b->numValid == 0)
     return;
 
-  move(b, findBestMove(b, 6, 0, -MATE, MATE).inx);
+  move(b, findBestMove(b, 4, 0, -MATE, MATE).inx);
 }
