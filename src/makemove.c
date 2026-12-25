@@ -1,8 +1,6 @@
 #include "board.h"
 #include <stdlib.h>
 
-const int peiceValue[7] = {0, 100, 320, 330, 500, 900, 0};
-
 void updateCastlingRights(Board *b, Square pos) {
   if (pos.row == 0 && pos.col == 0)
     b->castle.BQ = 0;

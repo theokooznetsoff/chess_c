@@ -139,6 +139,7 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
     return (InxScore){0, eval(b) * b->gameState};
 
   findValidMoves(b);
+  sortMoves(b);
 
   if (b->numValid == 0) {
     if (isKingSafe(b, findKing(b)))
@@ -178,5 +179,5 @@ void computerMove(Board *b) {
   if (b->numValid == 0)
     return;
 
-  move(b, findBestMove(b, 4, 0, -MATE, MATE).inx);
+  move(b, findBestMove(b, 6, 0, -MATE, MATE).inx);
 }

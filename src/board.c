@@ -49,3 +49,7 @@ Square findKing(Board *b) {
   }
   return (Square){-1, -1};
 }
+
+int8_t getPeiceValue(Board *b, Square pos) {
+  return peiceValue[abs(b->board[pos.row][pos.col])];
+}

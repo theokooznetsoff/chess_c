@@ -230,6 +230,54 @@ void validKnightMoves(Board *b, Square pos) {
   }
 }
 
+void sortMoves(Board *b) {
+  int scores[MAX_VALID_MOVES] = {0};
+
+  for (int i = 0; i < b->numValid; i++) {
+    int attacked = getPeiceValue(b, b->validMoves[i].to);
+    int attacker = getPeiceValue(b, b->validMoves[i].from);
+    int promotion = peiceValue[b->validMoves[i].peice];
+
+    if (attacked != 0)
+      scores[i] = attacked * 10 - attacker;
+    else {
+      switch (
+        abs(b->board[b->validMoves[i].from.row][b->validMoves[i].from.col])) {
+      case BISHOP_ID:
+        scores[i] += 4;
+        break;
+      case KNIGHT_ID:
+        scores[i] += 4;
+        break;
+      case PAWN_ID:
+        scores[i] += 3;
+        break;
+      case ROOK_ID:
+        scores[i] += 2;
+        break;
+      case QUEEN_ID:
+        scores[i] += 1;
+        break;
+      }
+    }
+    if (attacker != promotion)
+      scores[i] += promotion;
+  }
+
+  for (int i = 1; i < b->numValid; i++) {
+    int j = i - 1;
+    int x = scores[i];
+    Move y = b->validMoves[i];
+    while (j >= 0 && scores[j] < x) {
+      scores[j + 1] = scores[j];
+      b->validMoves[j + 1] = b->validMoves[j];
+      j--;
+    }
+    b->validMoves[j + 1] = y;
+    scores[j + 1] = x;
+  }
+}
+
 void findValidMoves(Board *b) {
   b->numValid = 0;
   for (int i = 0; i < BOARD_SIZE; i++) {

@@ -11,6 +11,8 @@
 
 enum { EMPTY, PAWN_ID, KNIGHT_ID, BISHOP_ID, ROOK_ID, QUEEN_ID, KING_ID };
 
+static const int peiceValue[7] = {0, 100, 320, 330, 500, 900, 0};
+
 typedef struct Square {
   int8_t row;
   int8_t col;
@@ -46,5 +48,6 @@ typedef struct Board {
 Board *CreateBoard(void);
 bool inBounds(int8_t r, int8_t c);
 Square findKing(Board *b);
+int8_t getPeiceValue(Board *b, Square pos);
 
 #endif
