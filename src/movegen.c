@@ -77,9 +77,7 @@ bool isKingSafe(Board *b, Square kingPos) {
   return true;
 }
 
-void addValidMove(Board *b, Square from, Square to, int8_t peice) {
-  b->validMoves[b->numValid] = (Move){from, to, peice};
-
+bool isLegal(Board *b, int i) {
   int8_t saveBoard[BOARD_SIZE][BOARD_SIZE];
   memcpy(saveBoard, b->board, sizeof(saveBoard));
   int8_t saveEnCol = b->enCol;
@@ -87,23 +85,27 @@ void addValidMove(Board *b, Square from, Square to, int8_t peice) {
   int saveMaterial = b->material;
   int8_t saveHalfMove = b->halfmove;
 
-  move(b, b->numValid);
+  move(b, i);
   b->gameState = -b->gameState;
 
   bool safe = isKingSafe(b, findKing(b));
 
   memcpy(b->board, saveBoard, sizeof(saveBoard));
+
   b->enCol = saveEnCol;
   b->castle = saveCastle;
   b->material = saveMaterial;
   b->halfmove = saveHalfMove;
 
-  if (safe) {
-    b->validMoves[b->numValid].from = from;
-    b->validMoves[b->numValid].to = to;
-    b->validMoves[b->numValid].peice = peice;
-    b->numValid++;
-  }
+  return safe;
+}
+
+void addValidMove(Board *b, Square from, Square to, int8_t peice) {
+  b->validMoves[b->numValid] = (Move){from, to, peice};
+  b->validMoves[b->numValid].from = from;
+  b->validMoves[b->numValid].to = to;
+  b->validMoves[b->numValid].peice = peice;
+  b->numValid++;
 }
 
 void validKingMoves(Board *b, Square pos) {

@@ -135,32 +135,36 @@ int eval(Board *b) {
 }
 
 InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
+  uint64_t h = hashBoard(b);
+
+  if (mDis > 0 && b->halfmove >= HALF_MOVE_LIMIT)
+    return (InxScore){0, 0};
+
+  if (mDis > 0 && countRepetitions(b, h) >= 1)
+    return (InxScore){0, 0};
+
   if (depth == 0)
     return (InxScore){0, eval(b) * b->gameState};
 
   findValidMoves(b);
   sortMoves(b);
-
-  if (b->numValid == 0) {
-    if (isKingSafe(b, findKing(b)))
-      return (InxScore){0, 0};
-    return (InxScore){0, -MATE + mDis};
-  }
-
-  if (b->halfmove >= HALF_MOVE_LIMIT)
-    return (InxScore){0, 0};
-
-  uint64_t h = hashBoard(b);
-
-  if (mDis > 0 && countRepetitions(b, h) >= 1)
-    return (InxScore){0, 0};
-
   addHash(b, h);
 
   int bestInx = 0;
+  int legal = 0;
   for (int i = 0; i < b->numValid; i++) {
     Board next = *b;
     move(&next, i);
+
+    next.gameState = -next.gameState;
+    bool safe = isKingSafe(&next, findKing(&next));
+    next.gameState = -next.gameState;
+
+    if (!safe)
+      continue;
+
+    legal++;
+
     int score =
       -(findBestMove(&next, depth - 1, mDis + 1, -beta, -alpha).score);
 
@@ -172,6 +176,13 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
       break;
     }
   }
+
+  if (legal == 0) {
+    if (isKingSafe(b, findKing(b)))
+      return (InxScore){0, 0};
+    return (InxScore){0, -MATE + mDis};
+  }
+
   return (InxScore){bestInx, alpha};
 }
 
