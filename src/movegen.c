@@ -311,3 +311,13 @@ void findValidMoves(Board *b) {
     }
   }
 }
+
+void findLegalMoves(Board *b) {
+  findValidMoves(b);
+
+  int n = 0;
+  for (int i = 0; i < b->numValid; i++)
+    if (isLegal(b, i))
+      b->validMoves[n++] = b->validMoves[i];
+  b->numValid = n;
+}

@@ -3,6 +3,6 @@
 
 #include "board.h"
 
-void computerMove(Board *b);
+int computerMove(Board *b);
 
 #endif

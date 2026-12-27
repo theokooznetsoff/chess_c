@@ -220,7 +220,7 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
     return (InxScore){0, 0};
 
   if (mDis > 0 && countRepetitions(b, h) >= 1)
-    return (InxScore){0, 0};
+    return (InxScore){0, -25};
 
   if (depth == 0)
     return (InxScore){0, quiescence(b, alpha, beta, 0)};
@@ -268,10 +268,10 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
   return (InxScore){bestInx, alpha};
 }
 
-void computerMove(Board *b) {
-  if (b->numValid == 0)
-    return;
+int computerMove(Board *b) {
+  InxScore bestMove = findBestMove(b, 5, 0, -MATE, MATE);
 
-  move(b, findBestMove(b, 6, 0, -MATE, MATE).inx);
-  // printf("%ld %ld %ld %d ", nodes, capturesTried, standCut, maxDepth);
+  move(b, bestMove.inx);
+
+  return -bestMove.score * b->gameState;
 }

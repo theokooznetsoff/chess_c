@@ -20,7 +20,7 @@
 #define KNIGHT "\u265E"
 #define PAWN "\u265F"
 
-void displayBoard(Board *b);
+void displayBoard(Board *b, int eval);
 void playerMove(Board *b);
 
 #endif

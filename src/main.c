@@ -10,21 +10,21 @@
 #include <stdlib.h>
 
 int main(void) {
+  int eval = 0;
   initZobristHash();
-
   Board *b = CreateBoard();
-  displayBoard(b);
+  displayBoard(b, eval);
 
   while (1) {
+    findLegalMoves(b);
+
     if (b->numValid == 0) {
       if (isKingSafe(b, findKing(b)))
         printf("Draw by Stalemate\n");
       else
-        printf("Checkmate, %s wins\n", b->gameState == 0 ? "White" : "Black");
+        printf("Checkmate, %s wins\n", b->gameState == -1 ? "White" : "Black");
       break;
     }
-
-    findValidMoves(b);
 
     if (b->halfmove >= HALF_MOVE_LIMIT) {
       printf("Draw by 50 move rule\n");
@@ -41,11 +41,11 @@ int main(void) {
     addHash(b, h);
 
     if (b->gameState == 1)
-      computerMove(b);
+      eval = computerMove(b);
     else
-      computerMove(b);
+      eval = computerMove(b);
 
-    displayBoard(b);
+    displayBoard(b, eval);
   }
   free(b);
 }

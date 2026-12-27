@@ -44,7 +44,7 @@ void playerMove(Board *b) {
   }
 }
 
-void displayBoard(Board *b) {
+void displayBoard(Board *b, int eval) {
   for (int i = 0; i < BOARD_SIZE + 1; i++) {
     for (int j = -1; j < BOARD_SIZE; j++) {
       if (i == -1 || i == BOARD_SIZE) {
@@ -88,7 +88,7 @@ void displayBoard(Board *b) {
     }
     printf("\n");
   }
-  printf("\n%d\n\n", b->material);
+  printf("\n%d  %d\n\n", b->material, eval);
   if (b->gameState == 1)
     printf("\nWhite to move\n\n");
   else
