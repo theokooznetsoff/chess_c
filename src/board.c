@@ -22,6 +22,7 @@ Board *CreateBoard() {
     {1, 1, 1, 1, 1, 1, 1, 1},         
     {4, 2, 3, 5, 6, 3, 2, 4}};
   // clang-format on
+
   memcpy(b->board, source, sizeof(b->board));
 
   b->gameState = 1;
@@ -50,6 +51,6 @@ Square findKing(Board *b) {
   return (Square){-1, -1};
 }
 
-int8_t getPeiceValue(Board *b, Square pos) {
+int getPeiceValue(Board *b, Square pos) {
   return peiceValue[abs(b->board[pos.row][pos.col])];
 }

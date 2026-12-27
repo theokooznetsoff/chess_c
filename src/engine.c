@@ -3,6 +3,7 @@
 #include "hash.h"
 #include "makemove.h"
 #include "movegen.h"
+#include <stdio.h>
 #include <stdlib.h>
 
 // using values from the Simplified Evaluation Function
@@ -65,6 +66,11 @@ const int kingPosEnd[8][8] = {{-50, -40, -30, -20, -20, -30, -40, -50},
                               {-50, -30, -30, -30, -30, -30, -30, -50}};
 #define MATE 1000000
 
+// long nodes = 0;
+// long capturesTried = 0;
+// int maxDepth = 0;
+// long standCut = 0;
+
 typedef struct InxScore {
   int inx;
   int score;
@@ -78,7 +84,7 @@ int eval(Board *b) {
 
   for (int i = 0; i < BOARD_SIZE; i++) {
     for (int j = 0; j < BOARD_SIZE; j++) {
-      int8_t color = b->board[i][j] == 1 ? 1 : -1;
+      int8_t color = b->board[i][j] > 0 ? 1 : -1;
       int8_t value = abs(b->board[i][j]);
       int8_t rowPos = color == 1 ? i : 7 - i;
 
@@ -134,7 +140,80 @@ int eval(Board *b) {
   return eval;
 }
 
+bool changesMaterial(Board *b, Move m) {
+  if (b->board[m.to.row][m.to.col])
+    return true;
+  if (m.peice == PAWN_ID && m.from.col != m.to.col)
+    return true;
+  if (m.peice != PAWN_ID && abs(b->board[m.from.row][m.from.col]) == PAWN_ID)
+    return true;
+  return false;
+}
+
+int quiescence(Board *b, int alpha, int beta, int count) {
+  // nodes++;
+
+  // if (count > maxDepth)
+  //   maxDepth = count;
+
+  if (count > 40) {
+    printf("infinite");
+    exit(1);
+  }
+
+  int baseEval = eval(b) * b->gameState;
+  if (baseEval >= beta) {
+    // standCut++;
+    return baseEval;
+  }
+  if (baseEval > alpha)
+    alpha = baseEval;
+
+  findValidMoves(b);
+  sortMoves(b);
+
+  for (int i = 0; i < b->numValid; i++) {
+    if (!changesMaterial(b, b->validMoves[i]))
+      continue;
+
+    int attacked = getPeiceValue(b, b->validMoves[i].to);
+    int attacker = getPeiceValue(b, b->validMoves[i].from);
+    bool promotion =
+      b->validMoves[i].peice !=
+      abs(b->board[b->validMoves[i].from.row][b->validMoves[i].from.col]);
+
+    if (!promotion && baseEval + attacked + 200 <= alpha)
+      continue;
+
+    if (!promotion && attacked < attacker &&
+        !isKingSafe(b, b->validMoves[i].to))
+      continue;
+
+    Board next = *b;
+    move(&next, i);
+
+    next.gameState = -next.gameState;
+    bool safe = isKingSafe(&next, findKing(&next));
+    next.gameState = -next.gameState;
+
+    if (!safe)
+      continue;
+
+    // capturesTried++;
+
+    int score = -quiescence(&next, -beta, -alpha, count + 1);
+
+    if (score > alpha)
+      alpha = score;
+
+    if (alpha >= beta)
+      break;
+  }
+  return alpha;
+}
+
 InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
+  // nodes++;
   uint64_t h = hashBoard(b);
 
   if (mDis > 0 && b->halfmove >= HALF_MOVE_LIMIT)
@@ -144,7 +223,10 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
     return (InxScore){0, 0};
 
   if (depth == 0)
-    return (InxScore){0, eval(b) * b->gameState};
+    return (InxScore){0, quiescence(b, alpha, beta, 0)};
+
+  // if (depth == 0)
+  //   return (InxScore){0, eval(b)};
 
   findValidMoves(b);
   sortMoves(b);
@@ -191,4 +273,5 @@ void computerMove(Board *b) {
     return;
 
   move(b, findBestMove(b, 6, 0, -MATE, MATE).inx);
+  // printf("%ld %ld %ld %d ", nodes, capturesTried, standCut, maxDepth);
 }
