@@ -1,6 +1,9 @@
 # Pref data
 perf.data*
 
+# Executables
+build/
+
 # Prerequisites
 *.d
 
