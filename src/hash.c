@@ -72,7 +72,7 @@ void addHash(Board *b, uint64_t h) {
 
 int countRepetitions(Board *b, uint64_t h) {
   int8_t count = 0;
-  int8_t oldest = b->historyCount - b->halfmove;
+  int oldest = b->historyCount - b->halfmove;
   if (oldest < 0)
     oldest = 0;
 
