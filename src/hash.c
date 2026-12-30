@@ -8,6 +8,10 @@ static uint64_t zGameState;
 static uint64_t zEnCol[8];
 static uint64_t zCastle[4];
 
+/* SplitMix64 pseudorandom number generator.
+ * Source: Sebastiano Vigna, https://prng.di.unimi.it/splitmix64.c
+ */
+
 static uint64_t rand64(void) {
   static uint64_t x = 0;
   uint64_t z = (x += UINT64_C(0x9e3779b97f4a7c15));
