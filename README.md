@@ -43,3 +43,7 @@ Draw by insufficient material is not implemented yet. All other rules are.
 Piece values and piece square tables are from Tomasz Michniewski's Simplified Evaluation Function
 
 https://chessprogramming.org/Simplified_Evaluation_Function
+
+The menu started from the examples from NCURSES Programming HOWTO by Pradeep Padala.
+
+https://tldp.org/HOWTO/NCURSES-Programming-HOWTO/menus.html
