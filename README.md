@@ -33,7 +33,7 @@ To run it:
 
 The executable will be in the `build` folder
 
-##Known limitations:
+## Known limitations:
 
 Draw by insufficient material is not implemented yet. All other rules are.
 
