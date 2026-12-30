@@ -2,6 +2,7 @@
 #include "display.h"
 #include "engine.h"
 #include "hash.h"
+#include "mainmenu.h"
 #include "movegen.h"
 #include <hash.h>
 #include <stdbool.h>
@@ -10,10 +11,15 @@
 #include <stdlib.h>
 
 int main(void) {
+  GameConfig conf = {0, 0, 0, 1};
+
+  if (menuHandler(&conf) == 1)
+    return 0;
+
   int eval = 0;
   initZobristHash();
   Board *b = CreateBoard();
-  displayBoard(b, eval);
+  displayBoard(b, eval, conf.flipBoard, conf.showEval);
 
   while (1) {
     findLegalMoves(b);
@@ -41,11 +47,15 @@ int main(void) {
     addHash(b, h);
 
     if (b->gameState == 1)
+      if (conf.mode == 1 || (conf.mode == 0 && conf.playerSide == 1))
+        eval = computerMove(b);
+      else
+        playerMove(b);
+    else if (conf.mode == 1 || (conf.mode == 0 && conf.playerSide == 0))
       eval = computerMove(b);
     else
-      eval = computerMove(b);
-
-    displayBoard(b, eval);
+      playerMove(b);
+    displayBoard(b, eval, conf.flipBoard, conf.showEval);
   }
   free(b);
 }

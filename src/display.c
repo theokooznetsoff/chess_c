@@ -44,7 +44,7 @@ void playerMove(Board *b) {
   }
 }
 
-void displayBoard(Board *b, int eval) {
+void displayBoard(Board *b, int eval, bool flipBoard, bool showEval) {
   for (int i = 0; i < BOARD_SIZE + 1; i++) {
     for (int j = -1; j < BOARD_SIZE; j++) {
       if (i == -1 || i == BOARD_SIZE) {
@@ -53,7 +53,7 @@ void displayBoard(Board *b, int eval) {
         else
           printf("  ");
         continue;
-      } else if (j == -1 || j == BOARD_SIZE) {
+      } else if (j == -1) {
         if (i >= 0 && i < BOARD_SIZE)
           printf("%d ", BOARD_SIZE - i);
         else

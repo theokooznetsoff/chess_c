@@ -1,8 +1,8 @@
 CC=gcc 
-CFLAGS=-Wall -W -Isrc
+CFLAGS=-Wall -W -Isrc 
 
 chess: src/*.c src/*.h
-	$(CC) $(CFLAGS) src/*.c -o build/chess
+	$(CC) $(CFLAGS) src/*.c -o build/chess -lmenu -lncurses
 
 perft: tests/perft.c
 	$(CC) $(CFLAGS) tests/perft.c src/board.c src/movegen.c src/makemove.c -o build/perft
