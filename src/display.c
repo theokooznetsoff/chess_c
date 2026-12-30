@@ -45,17 +45,21 @@ void playerMove(Board *b) {
 }
 
 void displayBoard(Board *b, int eval, bool flipBoard, bool showEval) {
+  printf("\n");
   for (int i = 0; i < BOARD_SIZE + 1; i++) {
     for (int j = -1; j < BOARD_SIZE; j++) {
+      int rowPos = flipBoard ? BOARD_SIZE - i - 1 : i;
+      int colPos = flipBoard ? BOARD_SIZE - j - 1 : j;
+
       if (i == -1 || i == BOARD_SIZE) {
-        if (j >= 0 && j < BOARD_SIZE)
-          printf("%c ", j + 97);
+        if (j >= 0)
+          printf("%c ", colPos + 'a');
         else
           printf("  ");
         continue;
       } else if (j == -1) {
-        if (i >= 0 && i < BOARD_SIZE)
-          printf("%d ", BOARD_SIZE - i);
+        if (i < BOARD_SIZE)
+          printf("%d ", BOARD_SIZE - rowPos);
         else
           printf("  ");
         continue;
@@ -65,11 +69,11 @@ void displayBoard(Board *b, int eval, bool flipBoard, bool showEval) {
         printf(LIGHT_SQ);
       else
         printf(DARK_SQ);
-      if (b->board[i][j] < 0)
+      if (b->board[rowPos][colPos] < 0)
         printf(BLACK_PIECE);
       else
         printf(WHITE_PIECE);
-      int pInx = abs(b->board[i][j]);
+      int pInx = abs(b->board[rowPos][colPos]);
       if (pInx == KING_ID)
         printf(KING " ");
       else if (pInx == QUEEN_ID)
@@ -88,9 +92,17 @@ void displayBoard(Board *b, int eval, bool flipBoard, bool showEval) {
     }
     printf("\n");
   }
-  printf("\n%d  %d\n\n", b->material, eval);
-  if (b->gameState == 1)
-    printf("\nWhite to move\n\n");
-  else
-    printf("\nBlack to move\n\n");
+
+
+  printf("\nmaterial: %d ", b->material);
+
+  if (showEval)
+    printf("eval: %d", eval);
+
+  printf("\n");
+
+  // if (b->gameState == 1)
+  //   printf("\nWhite to move\n");
+  // else
+  //   printf("\nBlack to move\n");
 }
