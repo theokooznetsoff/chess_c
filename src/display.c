@@ -15,7 +15,7 @@ void moveToStr(Board *b, Move m, char out[6]) {
   squareToStr(m.from, out);
   squareToStr(m.to, out + 2);
 
-  if (b->board[m.from.row][m.from.col] != m.peice) {
+  if (abs(b->board[m.from.row][m.from.col]) != m.peice) {
     out[4] = " pnbrqk"[m.peice];
     out[5] = '\0';
   }
