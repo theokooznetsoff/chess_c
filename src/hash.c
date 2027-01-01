@@ -80,7 +80,7 @@ int countRepetitions(Board *b, uint64_t h) {
   if (oldest < 0)
     oldest = 0;
 
-  for (int i = b->historyCount - 2; i > oldest; i -= 2) {
+  for (int i = b->historyCount - 2; i >= oldest; i -= 2) {
     if (b->historyHash[i % HISTORY_SIZE] == h)
       count++;
   }

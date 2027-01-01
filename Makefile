@@ -1,5 +1,5 @@
 CC=gcc 
-CFLAGS=-Wall -W -Isrc 
+CFLAGS=-Wall -W -Isrc -O2 
 
 chess: src/*.c src/*.h
 	$(CC) $(CFLAGS) src/*.c -o build/chess -lmenu -lncurses

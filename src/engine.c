@@ -213,14 +213,18 @@ int quiescence(Board *b, int alpha, int beta, int count) {
 }
 
 InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
+  int8_t drawPenalty = mDis % 2 == 0 ? -25 : 25;
+
   // nodes++;
-  uint64_t h = hashBoard(b);
-
   if (mDis > 0 && b->halfmove >= HALF_MOVE_LIMIT)
-    return (InxScore){0, 0};
+    return (InxScore){0, drawPenalty};
 
-  if (mDis > 0 && countRepetitions(b, h) >= 1)
-    return (InxScore){0, -25};
+  if (mDis > 0) {
+    uint64_t h = hashBoard(b);
+    if (countRepetitions(b, h) >= 1)
+      return (InxScore){0, drawPenalty};
+    addHash(b, h);
+  }
 
   if (depth == 0)
     return (InxScore){0, quiescence(b, alpha, beta, 0)};
@@ -230,7 +234,6 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
 
   findValidMoves(b);
   sortMoves(b);
-  addHash(b, h);
 
   int bestInx = 0;
   int legal = 0;
@@ -261,15 +264,14 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
 
   if (legal == 0) {
     if (isKingSafe(b, findKing(b)))
-      return (InxScore){0, 0};
+      return (InxScore){0, drawPenalty};
     return (InxScore){0, -MATE + mDis};
   }
-
   return (InxScore){bestInx, alpha};
 }
 
 int computerMove(Board *b) {
-  InxScore bestMove = findBestMove(b, 5, 0, -MATE, MATE);
+  InxScore bestMove = findBestMove(b, 6, 0, -MATE, MATE);
 
   move(b, bestMove.inx);
 
