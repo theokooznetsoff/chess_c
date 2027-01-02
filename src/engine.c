@@ -8,75 +8,71 @@
 
 // using values from the Simplified Evaluation Function
 
-const int pawnPos[8][8] = {
+static const int pawnPos[8][8] = {
   {0, 0, 0, 0, 0, 0, 0, 0},         {50, 50, 50, 50, 50, 50, 50, 50},
   {10, 10, 20, 30, 30, 20, 10, 10}, {5, 5, 10, 25, 25, 10, 5, 5},
   {0, 0, 0, 20, 20, 0, 0, 0},       {5, -5, -10, 0, 0, -10, -5, 5},
   {5, 10, 10, -20, -20, 10, 10, 5}, {0, 0, 0, 0, 0, 0, 0, 0}};
 
-const int knightPos[8][8] = {{-50, -40, -30, -30, -30, -30, -40, -50},
-                             {-40, -20, 0, 0, 0, 0, -20, -40},
-                             {-30, 0, 10, 15, 15, 10, 0, -30},
-                             {-30, 5, 15, 20, 20, 15, 5, -30},
-                             {-30, 0, 15, 20, 20, 15, 0, -30},
-                             {-30, 5, 10, 15, 15, 10, 5, -30},
-                             {-40, -20, 0, 5, 5, 0, -20, -40},
-                             {-50, -40, -30, -30, -30, -30, -40, -50}};
+static const int knightPos[8][8] = {{-50, -40, -30, -30, -30, -30, -40, -50},
+                                    {-40, -20, 0, 0, 0, 0, -20, -40},
+                                    {-30, 0, 10, 15, 15, 10, 0, -30},
+                                    {-30, 5, 15, 20, 20, 15, 5, -30},
+                                    {-30, 0, 15, 20, 20, 15, 0, -30},
+                                    {-30, 5, 10, 15, 15, 10, 5, -30},
+                                    {-40, -20, 0, 5, 5, 0, -20, -40},
+                                    {-50, -40, -30, -30, -30, -30, -40, -50}};
 
-const int bishopPos[8][8] = {{-20, -10, -10, -10, -10, -10, -10, -20},
-                             {-10, 0, 0, 0, 0, 0, 0, -10},
-                             {-10, 0, 5, 10, 10, 5, 0, -10},
-                             {-10, 5, 5, 10, 10, 5, 5, -10},
-                             {-10, 0, 10, 10, 10, 10, 0, -10},
-                             {-10, 10, 10, 10, 10, 10, 10, -10},
-                             {-10, 5, 0, 0, 0, 0, 5, -10},
-                             {-20, -10, -10, -10, -10, -10, -10, -20}};
+static const int bishopPos[8][8] = {{-20, -10, -10, -10, -10, -10, -10, -20},
+                                    {-10, 0, 0, 0, 0, 0, 0, -10},
+                                    {-10, 0, 5, 10, 10, 5, 0, -10},
+                                    {-10, 5, 5, 10, 10, 5, 5, -10},
+                                    {-10, 0, 10, 10, 10, 10, 0, -10},
+                                    {-10, 10, 10, 10, 10, 10, 10, -10},
+                                    {-10, 5, 0, 0, 0, 0, 5, -10},
+                                    {-20, -10, -10, -10, -10, -10, -10, -20}};
 
-const int rookPos[8][8] = {
+static const int rookPos[8][8] = {
   {0, 0, 0, 0, 0, 0, 0, 0},   {5, 10, 10, 10, 10, 10, 10, 5},
   {-5, 0, 0, 0, 0, 0, 0, -5}, {-5, 0, 0, 0, 0, 0, 0, -5},
   {-5, 0, 0, 0, 0, 0, 0, -5}, {-5, 0, 0, 0, 0, 0, 0, -5},
   {-5, 0, 0, 0, 0, 0, 0, -5}, {0, 0, 0, 5, 5, 0, 0, 0}};
 
-const int queenPos[8][8] = {{-20, -10, -10, -5, -5, -10, -10, -20},
-                            {-10, 0, 0, 0, 0, 0, 0, -10},
-                            {-10, 0, 5, 5, 5, 5, 0, -10},
-                            {-5, 0, 5, 5, 5, 5, 0, -5},
-                            {0, 0, 5, 5, 5, 5, 0, -5},
-                            {-10, 5, 5, 5, 5, 5, 0, -10},
-                            {-10, 0, 5, 0, 0, 0, 0, -10},
-                            {-20, -10, -10, -5, -5, -10, -10, -20}};
+static const int queenPos[8][8] = {{-20, -10, -10, -5, -5, -10, -10, -20},
+                                   {-10, 0, 0, 0, 0, 0, 0, -10},
+                                   {-10, 0, 5, 5, 5, 5, 0, -10},
+                                   {-5, 0, 5, 5, 5, 5, 0, -5},
+                                   {0, 0, 5, 5, 5, 5, 0, -5},
+                                   {-10, 5, 5, 5, 5, 5, 0, -10},
+                                   {-10, 0, 5, 0, 0, 0, 0, -10},
+                                   {-20, -10, -10, -5, -5, -10, -10, -20}};
 
-const int kingPosMiddle[8][8] = {{-30, -40, -40, -50, -50, -40, -40, -30},
-                                 {-30, -40, -40, -50, -50, -40, -40, -30},
-                                 {-30, -40, -40, -50, -50, -40, -40, -30},
-                                 {-30, -40, -40, -50, -50, -40, -40, -30},
-                                 {-20, -30, -30, -40, -40, -30, -30, -20},
-                                 {-10, -20, -20, -20, -20, -20, -20, -10},
-                                 {20, 20, 0, 0, 0, 0, 20, 20},
-                                 {20, 30, 10, 0, 0, 10, 30, 20}};
+static const int kingPosMiddle[8][8] = {
+  {-30, -40, -40, -50, -50, -40, -40, -30},
+  {-30, -40, -40, -50, -50, -40, -40, -30},
+  {-30, -40, -40, -50, -50, -40, -40, -30},
+  {-30, -40, -40, -50, -50, -40, -40, -30},
+  {-20, -30, -30, -40, -40, -30, -30, -20},
+  {-10, -20, -20, -20, -20, -20, -20, -10},
+  {20, 20, 0, 0, 0, 0, 20, 20},
+  {20, 30, 10, 0, 0, 10, 30, 20}};
 
-const int kingPosEnd[8][8] = {{-50, -40, -30, -20, -20, -30, -40, -50},
-                              {-30, -20, -10, 0, 0, -10, -20, -30},
-                              {-30, -10, 20, 30, 30, 20, -10, -30},
-                              {-30, -10, 30, 40, 40, 30, -10, -30},
-                              {-30, -10, 30, 40, 40, 30, -10, -30},
-                              {-30, -10, 20, 30, 30, 20, -10, -30},
-                              {-30, -30, 0, 0, 0, 0, -30, -30},
-                              {-50, -30, -30, -30, -30, -30, -30, -50}};
+static int kingPosEnd[8][8] = {{-50, -40, -30, -20, -20, -30, -40, -50},
+                               {-30, -20, -10, 0, 0, -10, -20, -30},
+                               {-30, -10, 20, 30, 30, 20, -10, -30},
+                               {-30, -10, 30, 40, 40, 30, -10, -30},
+                               {-30, -10, 30, 40, 40, 30, -10, -30},
+                               {-30, -10, 20, 30, 30, 20, -10, -30},
+                               {-30, -30, 0, 0, 0, 0, -30, -30},
+                               {-50, -30, -30, -30, -30, -30, -30, -50}};
 #define MATE 1000000
-
-// long nodes = 0;
-// long capturesTried = 0;
-// int maxDepth = 0;
-// long standCut = 0;
 
 typedef struct InxScore {
   int inx;
   int score;
 } InxScore;
 
-int eval(Board *b) {
+static int eval(Board *b) {
   int eval = 0;
   Square whiteK = {0, 0};
   Square blackK = {0, 0};
@@ -140,7 +136,7 @@ int eval(Board *b) {
   return eval;
 }
 
-bool changesMaterial(Board *b, Move m) {
+static bool changesMaterial(Board *b, Move m) {
   if (b->board[m.to.row][m.to.col])
     return true;
   if (m.peice == PAWN_ID && m.from.col != m.to.col)
@@ -150,22 +146,13 @@ bool changesMaterial(Board *b, Move m) {
   return false;
 }
 
-int quiescence(Board *b, int alpha, int beta, int count) {
-  // nodes++;
-
-  // if (count > maxDepth)
-  //   maxDepth = count;
-
-  if (count > 40) {
-    printf("infinite");
-    exit(1);
-  }
-
+static int quiescence(Board *b, int alpha, int beta, int count) {
   int baseEval = eval(b) * b->gameState;
+
   if (baseEval >= beta) {
-    // standCut++;
     return baseEval;
   }
+
   if (baseEval > alpha)
     alpha = baseEval;
 
@@ -173,21 +160,24 @@ int quiescence(Board *b, int alpha, int beta, int count) {
   sortMoves(b);
 
   for (int i = 0; i < b->numValid; i++) {
+    Move m = b->validMoves[i];
+
     if (!changesMaterial(b, b->validMoves[i]))
       continue;
 
     int attacked = getPeiceValue(b, b->validMoves[i].to);
     int attacker = getPeiceValue(b, b->validMoves[i].from);
-    bool promotion =
-      b->validMoves[i].peice !=
-      abs(b->board[b->validMoves[i].from.row][b->validMoves[i].from.col]);
 
-    if (!promotion && baseEval + attacked + 200 <= alpha)
-      continue;
+    bool promotion = m.peice != abs(b->board[m.from.row][m.from.col]);
 
-    if (!promotion && attacked < attacker &&
-        !isKingSafe(b, b->validMoves[i].to))
-      continue;
+    if (!promotion) {
+      if (b->board[m.to.row][m.to.col] == 0)
+        attacked = attacker;
+      if (baseEval + attacked + 200 <= alpha)
+        continue;
+      if (attacked < attacker + 50 && !isKingSafe(b, m.to))
+        continue;
+    }
 
     Board next = *b;
     move(&next, i);
@@ -198,8 +188,6 @@ int quiescence(Board *b, int alpha, int beta, int count) {
 
     if (!safe)
       continue;
-
-    // capturesTried++;
 
     int score = -quiescence(&next, -beta, -alpha, count + 1);
 
@@ -212,22 +200,20 @@ int quiescence(Board *b, int alpha, int beta, int count) {
   return alpha;
 }
 
-InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
+static int recSearch(Board *b, int depth, int mDis, int alpha, int beta) {
   int8_t drawPenalty = mDis % 2 == 0 ? -25 : 25;
 
   // nodes++;
-  if (mDis > 0 && b->halfmove >= HALF_MOVE_LIMIT)
-    return (InxScore){0, drawPenalty};
+  if (b->halfmove >= HALF_MOVE_LIMIT)
+    return drawPenalty;
 
-  if (mDis > 0) {
-    uint64_t h = hashBoard(b);
-    if (countRepetitions(b, h) >= 1)
-      return (InxScore){0, drawPenalty};
-    addHash(b, h);
-  }
+  uint64_t h = hashBoard(b);
+  if (countRepetitions(b, h) >= 1)
+    return drawPenalty;
+  addHash(b, h);
 
   if (depth == 0)
-    return (InxScore){0, quiescence(b, alpha, beta, 0)};
+    return quiescence(b, alpha, beta, 0);
 
   // if (depth == 0)
   //   return (InxScore){0, eval(b)};
@@ -235,7 +221,6 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
   findValidMoves(b);
   sortMoves(b);
 
-  int bestInx = 0;
   int legal = 0;
   for (int i = 0; i < b->numValid; i++) {
     Board next = *b;
@@ -250,8 +235,34 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
 
     legal++;
 
-    int score =
-      -(findBestMove(&next, depth - 1, mDis + 1, -beta, -alpha).score);
+    int score = -recSearch(&next, depth - 1, mDis + 1, -beta, -alpha);
+
+    if (score > alpha) {
+      alpha = score;
+    }
+    if (alpha >= beta) {
+      break;
+    }
+  }
+
+  if (legal == 0) {
+    if (isKingSafe(b, findKing(b)))
+      return drawPenalty;
+    return -MATE + mDis;
+  }
+  return alpha;
+}
+
+InxScore findBestMove(Board *b, int depth, int alpha, int beta) {
+  // legal moves are added in main
+  sortMoves(b);
+
+  int bestInx = 0;
+  for (int i = 0; i < b->numValid; i++) {
+    Board next = *b;
+    move(&next, i);
+
+    int score = -recSearch(&next, depth - 1, 1, -beta, -alpha);
 
     if (score > alpha) {
       bestInx = i;
@@ -262,16 +273,11 @@ InxScore findBestMove(Board *b, int depth, int mDis, int alpha, int beta) {
     }
   }
 
-  if (legal == 0) {
-    if (isKingSafe(b, findKing(b)))
-      return (InxScore){0, drawPenalty};
-    return (InxScore){0, -MATE + mDis};
-  }
   return (InxScore){bestInx, alpha};
 }
 
 int computerMove(Board *b) {
-  InxScore bestMove = findBestMove(b, 6, 0, -MATE, MATE);
+  InxScore bestMove = findBestMove(b, 6, -MATE, MATE);
 
   move(b, bestMove.inx);
 

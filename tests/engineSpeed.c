@@ -1,12 +1,15 @@
 #include "board.h"
 #include "engine.h"
 #include <bits/time.h>
+#include <hash.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
 int main(void) {
+  initZobristHash();
+
   struct timespec start, end;
 
   int8_t kiwipete[8][8] = {
