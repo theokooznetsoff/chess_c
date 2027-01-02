@@ -207,10 +207,13 @@ static int recSearch(Board *b, int depth, int mDis, int alpha, int beta) {
   if (b->halfmove >= HALF_MOVE_LIMIT)
     return drawPenalty;
 
-  uint64_t h = hashBoard(b);
-  if (countRepetitions(b, h) >= 1)
-    return drawPenalty;
-  addHash(b, h);
+  if (depth != 0 || b->halfmove >= 4) {
+    uint64_t h = hashBoard(b);
+    if (b->halfmove >= 4 && countRepetitions(b, h) >= 1)
+      return drawPenalty;
+    if (depth != 0)
+      addHash(b, h);
+  }
 
   if (depth == 0)
     return quiescence(b, alpha, beta, 0);
@@ -277,7 +280,7 @@ InxScore findBestMove(Board *b, int depth, int alpha, int beta) {
 }
 
 int computerMove(Board *b) {
-  InxScore bestMove = findBestMove(b, 6, -MATE, MATE);
+  InxScore bestMove = findBestMove(b, 7, -MATE, MATE);
 
   move(b, bestMove.inx);
 
